@@ -6,7 +6,7 @@ The five analysis pages cover adoption, tools and procurement, development tasks
 
 Under **Learning & enablement**, turn on **Compare AI learning with 2025** to see how respondents living in France answered in both years. The app downloads the 2025 file when you first turn on the comparison, about 141 MB.
 
-Solo project by Lorenzo, with AI coding assistance.
+Solo project by Lorenzo Saraceno, with AI coding assistance (ChatGPT Codex).
 
 ## Run locally
 

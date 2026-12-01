@@ -21,4 +21,6 @@ flowchart LR
 
 `st.cache_data` holds the loaded responses and schema. The app reuses them when a filter changes and recalculates the charts from the filtered rows. The CSVs are also saved locally, so restarting Streamlit usually skips the download.
 
+`cached_2025_learning()` loads and caches the two columns needed for the optional comparison when its toggle is enabled. `src/year_comparison.py` maps each survey's answers to yes or no and returns one aggregate row per year. The view uses a fixed France population.
+
 `st.session_state` holds widget choices. Sidebar filters persist while you switch pages. Controls specific to an analysis page can reset when you leave it.

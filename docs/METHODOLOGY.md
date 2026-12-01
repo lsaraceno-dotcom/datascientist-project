@@ -28,6 +28,22 @@ A few respondents selected both an AI-use category and non-use in `AISelect`. Th
 
 This was a voluntary online survey. The percentages describe the people who answered and can differ from rates in the general developer population or at a specific employer. Use the results to choose what to try in a pilot. Productivity, defects and costs need to be measured during the pilot itself.
 
-The project uses 2026 data. Comparing responses with 2025 would require checking wording, who saw each question and which options can be matched across years.
+## Comparing AI learning across years
+
+The comparison uses all respondents living in France in each public file. It has a fixed population because each survey defines respondent roles differently. The main dashboard and the other charts continue to use 2026 and follow the sidebar filters.
+
+| Survey field | Counted as AI learning | Counted as no AI learning |
+| --- | --- | --- |
+| 2025 `LearnCodeAI` | Both Yes answers: AI tools for a job or career, and AI tools for personal interests or hobbies | All three No answers: no time learning, learning something unrelated to AI for work or career, and learning something unrelated to AI for personal interests |
+| 2026 `LearnAI` | All three Yes answers: on my own, at work, or both | No |
+
+Both questions cover AI programming or AI-enabled tooling in the past year. Blank answers are excluded in both years. The mapping in [year_comparison.py](../src/year_comparison.py) lists the exact categories. The 2025 job-or-career choice cannot isolate employer-based learning, so the comparison uses **any AI learning**. The surveys asked different groups of volunteers, and their answer choices frame learning differently. The difference is descriptive.
+
+| Year | France population | Answered | Yes | Share |
+| --- | ---: | ---: | ---: | ---: |
+| 2025 | 1,409 | 1,403 | 821 | 58.5% |
+| 2026 | 794 | 794 | 560 | 70.5% |
+
+2025 sources: [responses and schema](https://github.com/StackExchange/Survey/tree/main/packages/archive/2025) and [published question](https://survey.stackoverflow.co/2025/developers#learn-to-code-for-ai).
 
 Sources: [survey archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026), [questionnaire](https://github.com/StackExchange/Survey/tree/releases/2026/questions), and [official results](https://survey.stackoverflow.co/2026).

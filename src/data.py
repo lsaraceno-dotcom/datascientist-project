@@ -9,16 +9,17 @@ from src.catalog import FIELDS
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 BASE_URL = "https://media.githubusercontent.com/media/StackExchange/Survey/main/packages/archive/2026/"
+BASE_URL_2025 = "https://media.githubusercontent.com/media/StackExchange/Survey/main/packages/archive/2025/"
 
-def ensure_file(name: str) -> Path:
-    DATA_DIR.mkdir(exist_ok=True)
-    target = DATA_DIR / name
+def ensure_file(name: str, *, data_dir=DATA_DIR, base_url=BASE_URL) -> Path:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    target = data_dir / name
     if target.exists() and target.stat().st_size > 1000:
         return target
-    fd, temporary = tempfile.mkstemp(dir=DATA_DIR, suffix=".part")
+    fd, temporary = tempfile.mkstemp(dir=data_dir, suffix=".part")
     try:
         with os.fdopen(fd, "wb") as output:
-            with urllib.request.urlopen(BASE_URL + name, timeout=180) as response:
+            with urllib.request.urlopen(base_url + name, timeout=180) as response:
                 while chunk := response.read(1024 * 1024):
                     output.write(chunk)
         if Path(temporary).stat().st_size < 1000:
@@ -27,6 +28,10 @@ def ensure_file(name: str) -> Path:
     finally:
         Path(temporary).unlink(missing_ok=True)
     return target
+
+def load_2025_learning():
+    path = ensure_file("results.csv", data_dir=DATA_DIR / "2025", base_url=BASE_URL_2025)
+    return pd.read_csv(path, usecols=["Country", "LearnCodeAI"], dtype="string")
 
 def load_data():
     schema = pd.read_csv(ensure_file("survey_results_schema.csv")).fillna("")

@@ -15,5 +15,6 @@
 - The survey was voluntary. The numbers describe people who answered, including the distinction between all 628 selected respondents and the denominator for each question.
 - A respondent can select multiple checks. Read each answer as a share of the question's respondents.
 - The tool rankings show which products respondents used or want to try. Measuring usefulness for HexaDev needs a pilot on its own tasks.
+- For the bonus, open **Learning & enablement** and turn on **Compare AI learning with 2025**. The figures use all respondents living in France who answered the question. Explain why the two surveys can compare any AI learning but use different categories for learning at work.
 - The cache holds the loaded data and schema. Session state holds the filter choices. Changing a filter recalculates the percentages.
 - For a live code change, open `src/catalog.py` and show how a survey field is added to an analysis page. Once the field is loaded, the page displays the wording from the schema.

@@ -4,6 +4,8 @@ A Streamlit app based on the 2026 Stack Overflow Developer Survey. The project a
 
 The five analysis pages cover adoption, tools and procurement, development tasks, trust and verification, and learning. The default view includes 628 respondents living in France who say writing code is a primary part of their job. The IT services filter narrows that to 90. Each chart gives the number who answered its question.
 
+Under **Learning & enablement**, turn on **Compare AI learning with 2025** to see how respondents living in France answered in both years. The app downloads the 2025 file when you first turn on the comparison, about 141 MB.
+
 Solo project by Lorenzo, with AI coding assistance.
 
 ## Run locally

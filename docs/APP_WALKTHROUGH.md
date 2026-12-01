@@ -42,6 +42,6 @@ The five analysis pages reuse `axis_page()` from `src/ui.py`. The available ques
 - **Why might a chart add up to more than 100%?** A person can select several answers. Each option uses the same denominator of people who answered the field.
 - **Why are blank responses excluded?** A blank can mean the respondent skipped the question, did not see it or left that part empty. The app shows how many are missing and calculates the share from recorded answers.
 - **Can we say coding assistants save time?** This survey gives self-reported usage and usefulness. To estimate time savings for HexaDev, measure comparable tasks before and during the pilot and check review effort and defects too.
-- **Why is there only one year?** The app uses the 2026 survey. Adding 2025 would require checking that the populations, question wording and answer options line up.
+- **Why is there only one comparison across years?** The AI learning question can be grouped into yes or no in both surveys. The bonus compares respondents living in France. The main charts use 2026 because questions about tool use and trust changed.
 
 For the timed demo, see [Demo notes](DEFENCE.md). For exact field definitions, see [Survey methodology](METHODOLOGY.md).

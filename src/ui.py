@@ -6,6 +6,7 @@ import plotly.express as px
 import streamlit as st
 from src.analysis import distribution, compare, share, contradictory_ai_count
 from src.catalog import AXES, YEAR, CODING_AI
+from src.year_comparison import compare_learning_in_france
 
 CHART_LIMIT = 12
 TOOL_USAGE_TITLES = {
@@ -111,9 +112,31 @@ def dashboard(frame, schema, label):
     if conflicts:
         st.caption(f"Data quality: {conflicts} cohort respondent(s) selected both non-use and an AI-use category. Original selections are retained; coding-assistant use counts explicit selections.")
 
-def axis_page(frame, schema, label, axis, key):
+def learning_comparison(latest, load_earlier):
+    if not st.toggle("Compare AI learning with 2025", key="show_learning_comparison"):
+        return
+    with st.container(border=True):
+        st.subheader("Who spent time learning AI in the past year?")
+        st.caption("Population for both years: volunteer respondents living in France, across all roles and industries. This chart has a fixed population. The other charts use the sidebar filters.")
+        try:
+            with st.spinner("Loading the 2025 survey. The first download is about 141 MB."):
+                comparison = compare_learning_in_france(load_earlier(), latest)
+        except (OSError, ValueError):
+            st.error("The 2025 comparison could not be loaded. Turn the comparison off and back on to retry. You can still explore the 2026 results below.")
+            return
+        for _, row in comparison.iterrows():
+            st.caption(f"{row['Year']} · France · population N={row['Cohort N']:,} · answered N={row['Answered N']:,} · yes n={row['Selected n']:,} · missing N={row['Missing N']:,}")
+        if comparison.Percent.notna().any():
+            bars(comparison.dropna(subset=["Percent"]), category="Year", key="learning_by_year")
+        else:
+            st.info("There are no recorded answers for the comparison.")
+        st.caption("Both years include personal and work-related learning. The 2025 career category is broader than learning at work, and the surveys sampled different volunteers.")
+
+def axis_page(frame, schema, label, axis, key, *, learning_sources=None):
     st.title(axis["question"])
     st.write(axis["decision"])
+    if learning_sources is not None:
+        learning_comparison(*learning_sources)
     field = st.selectbox("Question to explore", list(axis["fields"]),
                          format_func=lambda f: axis["fields"][f], key=key+"_field")
     row, multi = metadata(schema, field)
@@ -185,7 +208,7 @@ def methods_page(frame, schema, label):
 - **Small groups:** warnings below 30 answers and a configurable comparison threshold. Neither removes selection bias nor establishes statistical significance.
 - **Data quality:** source labels are preserved, including encoding artifacts and contradictory multi-selections. Explicit selections are counted; inconsistencies are not silently corrected.
 - **Limits:** respondents volunteered for an online survey. These unweighted results describe respondents, never all developers. Associations do not prove causation, productivity gains or ROI.
-- **Year comparison:** 2026 only. No 2025 trend is claimed; comparing years would require a documented question-and-answer harmonisation first.
+- **Year comparison:** Learning & enablement includes an optional 2025–2026 comparison of any AI learning among respondents living in France. The other figures use 2026 data.
 """)
     st.link_button("Official results", "https://survey.stackoverflow.co/2026")
     st.link_button("Survey archive and questionnaire", "https://github.com/StackExchange/Survey/tree/main/packages/archive/2026")

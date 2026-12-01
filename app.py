@@ -3,7 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 from src.catalog import AXES
-from src.data import load_data
+from src.data import load_data, load_2025_learning
 from src.analysis import population
 from src.ui import dashboard, axis_page, methods_page
 
@@ -13,6 +13,10 @@ st.html(Path(__file__).parent / "src" / "dashboard.css")
 @st.cache_data(show_spinner="Loading the 2026 survey. First download may take a few minutes.")
 def cached_data():
     return load_data()
+
+@st.cache_data(show_spinner=False)
+def cached_2025_learning():
+    return load_2025_learning()
 
 try:
     raw, schema = cached_data()
@@ -61,7 +65,9 @@ elif page == "Executive dashboard":
 elif page == "Methodology":
     methods_page(cohort, schema, label)
 else:
-    axis_page(cohort, schema, label, AXES[page], page)
+    axis = AXES[page]
+    learning = (raw, cached_2025_learning) if "LearnAI" in axis["fields"] else None
+    axis_page(cohort, schema, label, axis, page, learning_sources=learning)
 
 st.divider()
 st.caption("Stack Overflow Developer Survey 2026 · Volunteer respondents · Descriptive, unweighted analysis · Fictional sponsor")

@@ -1,37 +1,17 @@
-# Five-minute demo and question preparation
+# Demo notes
 
-## Demo
+**First minute.** Introduce HexaDev and the rollout decision. Put the dashboard on screen and point out that the coding-assistant figure is 306 out of 510. The starting group has 628 people, but fewer answered that question.
 
-**0:00–0:40 — Decision.** “Our sponsor is the CTO of a fictional French IT services company. The question is how to introduce coding assistants. Our recommendation is a supported pilot with verification and training. The survey helps design that pilot; it does not demonstrate ROI.”
+**Next two minutes.** Open Trust & verification and pick “Checks before using AI-generated answers.” Compare “Inspect tests/security implications” by professional experience. Show where to see each group's answer count. Open Comparison settings, change the minimum, then show the full table and CSV download.
 
-**0:40–1:40 — Dashboard.** Keep France and primary-job coders selected. Point to cohort N and the different answered counts under the three cards. Explain conditional trust. Read the actual on-screen values rather than memorising rounded figures.
+**Fourth minute.** Switch on IT services only. The starting group drops from 628 to 90 before blanks are excluded. Reset the filters and briefly show where the other four analyses are.
 
-**1:40–3:10 — One live exploration.** Open Trust & verification. Select checks before using generated answers. Compare “Inspect tests/security implications” across professional experience bands. Explain how missing answers, multiple selections and small groups affect interpretation. Open Comparison settings and increase the minimum group size to show its effect. Download the aggregate CSV from Full tables and CSV downloads.
+**Last minute.** Show Methodology and trace a figure back to its CSV field. Close with the pilot idea and what to measure on actual projects: completion time, review effort and defects.
 
-**3:10–4:00 — Sponsor relevance.** Enable IT services only. Explain why the smaller N makes this a narrower, more uncertain descriptive view. Reset filters. Briefly identify the other axes and the decision each supports.
+## Points to have ready
 
-**4:00–5:00 — Reproducibility and limits.** Show Methodology, then the architecture diagram. Explain cache versus session state. State voluntary sampling, no causal productivity claim and 2026-only scope. Close with the internal pilot measures: completion time, review effort, defects and developer feedback.
-
-## Likely jury questions
-
-**Why not say “French developers”?** We observe volunteer respondents living in France who identify coding as a primary part of their job, not all French developers.
-
-**Why do the cards use different N?** Question routing and non-response differ. Each percentage uses the people who answered that exact field.
-
-**Why can percentages exceed 100%?** Several options can be selected by the same person. We divide each option's distinct respondent count by the number answering the field.
-
-**Why exclude blank answers?** A blank can mean skipped, not applicable through routing, or no matrix selection. It is not evidence of a negative answer.
-
-**Can you recommend a product from the tool ranking?** It provides familiarity signals for a shortlist. Actual selection needs internal task evaluation, quality assessment and company constraints.
-
-**Does AI improve productivity?** These data do not establish that. Reported usefulness is different from measured improvement; a controlled internal evaluation would be needed.
-
-**What is cached?** The loaded selected-column DataFrame and schema. Filters and page choices are widget session state; aggregates are recomputed.
-
-**Why no 2025?** It is optional. We prioritised a defensible 2026 app; year comparisons require a question-and-answer harmonisation that we have not performed.
-
-**Where would you change an axis?** `src/catalog.py` defines fields and sponsor questions; `src/ui.py` renders them; `src/analysis.py` performs calculations.
-
-**What can you change live?** Add a relevant field to an axis in `src/catalog.py`, explain how it enters `FIELDS`, restart/clear cache and show its source wording. Or change the subgroup threshold without editing code.
-
-**Where are the five members?** This is a solo submission, explicitly documented. Explain the agreed arrangement with the trainer if one exists; do not imply approval you have not received.
+- The survey was voluntary. The numbers describe people who answered, including the distinction between all 628 selected respondents and the denominator for each question.
+- A respondent can select multiple checks. Read each answer as a share of the question's respondents.
+- The tool rankings show which products respondents used or want to try. Measuring usefulness for HexaDev needs a pilot on its own tasks.
+- The cache holds the loaded data and schema. Session state holds the filter choices. Changing a filter recalculates the percentages.
+- For a live code change, open `src/catalog.py` and show how a survey field is added to an analysis page. Once the field is loaded, the page displays the wording from the schema.

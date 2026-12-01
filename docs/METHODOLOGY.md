@@ -1,47 +1,33 @@
-# Analytical contract
+# Survey methodology
 
-## Sponsor and decision
+## Who is included
 
-HexaDev Services is a fictional French IT services company considering coding-assistant access for its developers. The sponsor is its CTO and engineering enablement team. The app informs the design of a pilot, not a procurement verdict or a promise of financial return.
+The starting point is people who live in France and chose “I create code as a primary part of my job” in `CodeMain`. The app uses country of residence and that answer to identify the default group. It leaves employment status unrestricted.
 
-## Population
+The 2026 file has 30,903 responses. Of those, 794 respondents live in France and 628 meet the coding criterion. The IT services checkbox leaves 90 respondents who also chose “IT services, consulting, systems integration, or managed services” for their industry. Role, company size and work experience filters further narrow the selection. Work experience comes from `WorkExp`, with missing or unparseable values grouped under Unknown.
 
-Default: `Country == 'France'` and `CodeMain == 'I create code as a primary part of my job'`. Country is residence, not citizenship. The definition does not additionally require employment status and is labelled primary-job coders accordingly. The optional IT-services switch adds the exact `Industry == 'IT services, consulting, systems integration, or managed services'` filter. Role, organization size and experience filters intersect. Empty multiselects mean no restriction.
+## How percentages are calculated
 
-The downloaded snapshot contains 30,903 responses, including 794 France residents, 628 French primary-job coders and 90 of those in the IT-services category. These are source-audit counts, not fixed app constants.
+Each chart divides by the number of people in the selected group who answered that field. Blank responses are excluded. Explicit answers such as “Not sure” and “Not applicable” stay in the count. For questions with multiple answers, each person counts once per selected option. The percentages can add up to more than 100%.
 
-## Denominators
+Some questions have separate columns for different parts of the same question. For example, `AIWorkCurrentlyUse` has a value only when someone selects at least one current task. Its percentages describe those respondents. A blank can mean the respondent skipped the question, did not see it or left that part empty. Each column has its own denominator.
 
-Each metric and distribution uses respondents in the selected cohort with a non-null, non-empty value in the displayed field. The UI shows cohort N, answered N and missing/skipped N. A numerator is a count of distinct respondents selecting that answer. Original respondent IDs must be unique.
+Comparisons use the number of people who answered within each group. By default, groups need at least 10 answers to appear. The chart shows at most 12 entries and the detailed tables include every eligible row.
 
-Single-answer categories retain 'Not sure' and 'Not applicable'. Multi-answer strings are split on semicolons and converted to sets within each row. A respondent counts once for each selected option and once in the denominator. The sum of option percentages can exceed 100%.
+## Dashboard metrics
 
-`AIWorkCurrentlyUse`, `AIWorkExpectMore` and tool-selection columns come from larger matrix questions. A non-empty column means at least one option in that particular matrix category. A blank may mean routing, no selections or non-response. We do not infer 'No' and do not claim these percentages describe all people who saw the parent matrix. Rankings in different matrix columns may have different answer bases; they are not paired changes or conversion rates.
-
-Subgroup comparisons repeat the same calculation within each group. Missing group labels are shown as Unknown. A user-configurable minimum applies to answered N. Differences are descriptive, unweighted and not causal. Chart option limits affect display only; downloads include all eligible rows.
-
-## Dashboard definitions
-
-| Indicator | Numerator | Denominator |
+| Card | Counted answers | Base |
 | --- | --- | --- |
-| Use coding assistants | `AISelect` explicitly includes `AI coding assistants or coding agents` | Non-empty `AISelect` |
-| Report conditional trust | `AITrust` is easily verifiable output, low-risk tasks only, or many tasks except important work decisions | Non-empty `AITrust` |
-| Learned AI at work | `LearnAI` is at work, or both on my own and at work | Non-empty `LearnAI` |
+| Use coding assistants | Selected “AI coding assistants or coding agents” | Respondents who answered `AISelect` |
+| Report conditional trust | Trust easily verifiable output, low-risk tasks only, or many tasks except important work decisions | Respondents who answered `AITrust` |
+| Learned AI at work | Learned at work only or both at work and independently | Respondents who answered `LearnAI` |
 
-The three percentages have different bases. Conditional trust is an explicitly defined analytical grouping, not a source category. Learning AI at work does not mean formal employer-funded training.
+A few respondents selected both an AI-use category and non-use in `AISelect`. The app keeps the original responses and counts explicit selections. The dashboard gives the number of conflicting answers.
 
-## Data quality and interpretation
+## Limits
 
-The source contains some encoding artifacts and contradictory multi-selections (both non-use and use). Preserve source labels and count explicit options rather than silently correcting responses. The dashboard reports contradictory AISelect responses for the active cohort. Source files are reused locally; record a checksum when reproducing findings with `scripts/explore.py`.
+This was a voluntary online survey. The percentages describe the people who answered and can differ from rates in the general developer population or at a specific employer. Use the results to choose what to try in a pilot. Productivity, defects and costs need to be measured during the pilot itself.
 
-`WorkExp` is total professional experience, not coding experience. Numeric values are banded at 2, 5, 10 and 20 years. Missing or unparseable answers enter Unknown.
+The project uses 2026 data. Comparing responses with 2025 would require checking wording, who saw each question and which options can be matched across years.
 
-The online survey is voluntary. Coverage, self-selection, routing and non-response prevent treating a percentage as the share of all developers or of the sponsor's staff. Self-reported usefulness is not a measured productivity gain. Tool popularity is not tool quality. Training activity is not a competence test. The pilot recommendation is managerial judgement informed by the survey.
-
-## Year policy
-
-Only 2026 is loaded. There are no 2025 comparisons. A future comparison must document exact question text, routing, populations, response categories, mappings and excluded non-comparable concepts before plotting any trend. Similar column names are insufficient evidence of comparability.
-
-## Sources
-
-Use the [official archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026), its schema, the [2026 questionnaire](https://github.com/StackExchange/Survey/tree/releases/2026/questions) and [official result views](https://survey.stackoverflow.co/2026). Local analysis can differ from official headline charts because populations and chart eligibility rules differ.
+Sources: [survey archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026), [questionnaire](https://github.com/StackExchange/Survey/tree/releases/2026/questions), and [official results](https://survey.stackoverflow.co/2026).

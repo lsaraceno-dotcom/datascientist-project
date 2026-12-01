@@ -35,7 +35,7 @@ The five analysis pages reuse `axis_page()` from `src/ui.py`. The available ques
 
 - **Notebook.** The first code cell loads the data and prints the counts. The next looks up question wording. The third prints one answer table for each analysis page. The last compares verification by experience. It calls the same analysis functions as the app, so you can trace the displayed results.
 - **Code.** Open `src/analysis.py` and find `share()`. Point to the line that keeps answered rows, the line that counts matching answers, and the division by the number of answered rows.
-- **Live change.** In `src/ui.py`, change `CHART_LIMIT` from `12` to `8`. Save, rerun, and open **Tools & procurement** on the question about assistants used in the past year. You should see fewer bars, with the same percentages and full table. Restore `12` after practising.
+- **Live change.** In `src/ui.py`, change `CHART_LIMIT` from `12` to `8`. Save, rerun, and open **Tasks & perceived value** on **Tasks currently supported by AI**. You should see fewer bars, with the same percentages and full table. Restore `12` after practising.
 
 ## Questions to practise
 

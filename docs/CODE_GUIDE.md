@@ -99,6 +99,6 @@ The dropdown selects a field. `metadata()` looks it up in the schema to get the 
 
 Start the app and switch on IT services only. Find the checkbox in `app.py`, the `if services:` block in `population()`, and the point where `dashboard()` receives the smaller cohort. Then switch to **Trust & verification**, pick **Checks before using AI-generated answers**, and follow the field from the dropdown through `metadata()`, `distribution()` and `bars()`.
 
-For a small code change, try changing `CHART_LIMIT` in `src/ui.py` from 12 to 8. Open **Tools & procurement** and pick the question about assistants used in the past year. You should see fewer bars and the same full table. Restore 12 after practising.
+For a small code change, try changing `CHART_LIMIT` in `src/ui.py` from 12 to 8. Open **Tasks & perceived value** and pick **Tasks currently supported by AI**. You should see fewer bars and the same full table. Restore 12 after practising.
 
 The [analysis tests](../tests/test_analysis.py) use small tables to check the counts. One test gives the same respondent “A;A;B” and checks that A counts once for that person. The [app tests](../tests/test_app.py) use Streamlit's test runner to click through the pages and check the filters and reset. The [exploration notebook](../notebooks/01_shared_exploration.ipynb) imports the same calculations, so you can also see their outputs without opening the app.

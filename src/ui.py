@@ -8,6 +8,10 @@ from src.analysis import distribution, compare, share, contradictory_ai_count
 from src.catalog import YEAR, CODING_AI
 
 CHART_LIMIT = 12
+TOOL_USAGE_TITLES = {
+    "AICodeAgentHaveWorkedWith": "Used in the past year",
+    "AICodeAgentWantToUseNext6Months": "Wanted in the next 6 months",
+}
 GROUP_LABELS = {
     "Experience": "Professional experience",
     "Role": "Role",
@@ -25,7 +29,7 @@ def population_note(label, total, answered_n):
     if 0 < answered_n < 30:
         st.warning("Fewer than 30 answers: treat this view as exploratory. The threshold is a display caution, not a statistical guarantee.")
 
-def bars(table, category="Answer", limit=CHART_LIMIT):
+def bars(table, category="Answer", limit=CHART_LIMIT, key=None):
     plot = table.head(limit).copy()
     plot["Label"] = plot[category].map(lambda x: "<br>".join(textwrap.wrap(html.escape(str(x)), 58)))
     hover = [c for c in ["Respondents", "Selected n", "Answered N", "Cohort N", "Missing N"] if c in plot]
@@ -37,9 +41,9 @@ def bars(table, category="Answer", limit=CHART_LIMIT):
                                 "dtick": 25, "ticksuffix": "%"},
                          height=max(300, len(plot) * 55 + 90), margin={"l": 0, "r": 35, "t": 35, "b": 20},
                          font={"size": 14}, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(figure, width="stretch")
+    st.plotly_chart(figure, width="stretch", key=key)
 
-def evidence_chart(frame, schema, field, title, label, top=10):
+def evidence_chart(frame, schema, field, title, label, top=10, key=None):
     _, multi = metadata(schema, field)
     table, n = distribution(frame, field, multi)
     st.subheader(title)
@@ -47,11 +51,17 @@ def evidence_chart(frame, schema, field, title, label, top=10):
     if not n:
         st.info("No answers for this question in the selected population.")
         return
-    bars(table, limit=top)
+    bars(table, limit=top, key=key)
     if multi:
         st.caption("Multiple selections allowed. Each option counts a respondent once; percentages can sum to more than 100%.")
     if len(table) > top:
         st.caption(f"Showing {top} of {len(table)} answer options.")
+
+def tool_usage_charts(frame, schema, label):
+    for column, (field, title) in zip(st.columns(2), TOOL_USAGE_TITLES.items()):
+        with column:
+            evidence_chart(frame, schema, field, title, label, top=6, key=f"tools_{field}")
+    st.caption("Each chart ranks its own answers and uses its own answer count. A difference between shares cannot tell you how many people switched tools.")
 
 def metric(frame, field, choices, title, label, multi=False):
     count, n, percent = share(frame, field, choices, multi)
@@ -100,15 +110,20 @@ def axis_page(frame, schema, label, axis, key):
         if multi and row["sub"]:
             st.write("The answer base includes respondents who selected at least one option in this part of the question.")
     table, n = distribution(frame, field, multi)
-    population_note(label, len(frame), n)
+    show_tool_pair = field in TOOL_USAGE_TITLES
+    if show_tool_pair:
+        tool_usage_charts(frame, schema, label)
+    else:
+        population_note(label, len(frame), n)
     if not n:
-        st.info("No answers remain. Broaden the sidebar filters or choose another question.")
+        st.info("No answers remain for the selected question. Broaden the sidebar filters or choose another question.")
         return
-    bars(table)
-    if multi:
-        st.caption("Respondents could select multiple options. Shares can add up to more than 100%.")
-    if len(table) > CHART_LIMIT:
-        st.caption(f"Showing the {CHART_LIMIT} most selected of {len(table)} answers. See the table below for all answers.")
+    if not show_tool_pair:
+        bars(table)
+        if multi:
+            st.caption("Respondents could select multiple options. Shares can add up to more than 100%.")
+        if len(table) > CHART_LIMIT:
+            st.caption(f"Showing the {CHART_LIMIT} most selected of {len(table)} answers. See the table below for all answers.")
     st.subheader("Compare groups")
     a, b = st.columns([2, 1])
     with a:

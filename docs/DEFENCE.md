@@ -2,9 +2,11 @@
 
 **First minute.** Introduce HexaDev and the rollout decision. Put the dashboard on screen and point out that the coding-assistant figure is 306 out of 510. The starting group has 628 people, but fewer answered that question.
 
-**Next two minutes.** Open Trust & verification and pick “Checks before using AI-generated answers.” Compare “Inspect tests/security implications” by professional experience. Show where to see each group's answer count. Open Comparison settings, change the minimum, then show the full table and CSV download.
+**Second minute.** Open Tools & procurement and compare “Used in the past year” with “Wanted in the next 6 months.” Point to the answer count above each chart. Each side ranks its own answers, so use the lists to shortlist tools for an internal trial. A difference in shares cannot show how many people switched tools.
 
-**Fourth minute.** Switch on IT services only. The starting group drops from 628 to 90 before blanks are excluded. Reset the filters and briefly show where the other four analyses are.
+**Third minute.** Open Trust & verification and pick “Checks before using AI-generated answers.” Compare “Inspect tests/security implications” by professional experience. Show where to see each group's answer count and open the full table.
+
+**Fourth minute.** Switch on IT services only. The starting group drops from 628 to 90 before blanks are excluded. Reset the filters and briefly show where the other analyses are.
 
 **Last minute.** Show Methodology and trace a figure back to its CSV field. Close with the pilot idea and what to measure on actual projects: completion time, review effort and defects.
 

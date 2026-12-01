@@ -32,3 +32,16 @@ def test_filters_empty_population_and_reset():
     app.button[0].click().run()
     assert not app.exception
     assert any(m.value == "628" for m in app.metric)
+
+def test_tool_charts_use_separate_answer_counts_and_follow_population():
+    app = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py", default_timeout=60).run()
+    tools_page = next(page for page in AXES if "Tools & procurement" in page)
+    app.radio(key="page").set_value(tools_page).run()
+    for services, expected_counts in [(False, (334, 201)), (True, (54, 32))]:
+        app.checkbox(key="services").set_value(services).run()
+        assert not app.exception
+        assert len(app.get("plotly_chart")) >= 2
+        captions = [caption.value for caption in app.caption if "answered N=" in caption.value]
+        assert len(captions) == 2
+        for caption, expected in zip(captions, expected_counts):
+            assert f"answered N={expected} ·" in caption

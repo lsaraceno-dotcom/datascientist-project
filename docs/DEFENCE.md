@@ -6,7 +6,7 @@
 
 **0:40–1:40 — Dashboard.** Keep France and primary-job coders selected. Point to cohort N and the different answered counts under the three cards. Explain conditional trust. Read the actual on-screen values rather than memorising rounded figures.
 
-**1:40–3:10 — One live exploration.** Open Trust & verification. Select checks before using generated answers. Compare “Inspect tests/security implications” across professional experience bands. Explain that missing answers are excluded, multi-selections can sum above 100%, and differences are descriptive. Increase minimum group size to show its effect. Download the aggregate CSV.
+**1:40–3:10 — One live exploration.** Open Trust & verification. Select checks before using generated answers. Compare “Inspect tests/security implications” across professional experience bands. Explain how missing answers, multiple selections and small groups affect interpretation. Open Comparison settings and increase the minimum group size to show its effect. Download the aggregate CSV from Full tables and CSV downloads.
 
 **3:10–4:00 — Sponsor relevance.** Enable IT services only. Explain why the smaller N makes this a narrower, more uncertain descriptive view. Reset filters. Briefly identify the other axes and the decision each supports.
 

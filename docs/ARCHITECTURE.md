@@ -40,7 +40,7 @@ The original CSV files are persisted locally under `data/` and excluded by `.git
 
 `cached_data()` stores the resulting DataFrame and schema in Streamlit's data cache. These are shared, read-only inputs from the UI's perspective. The cache is not keyed by filters: filter changes recompute cheap aggregate analysis from the cached frame. To replace the source, remove the local CSVs and clear Streamlit's cache/restart the app. No automatic source update is claimed.
 
-Session state contains widget values only: page, geography, professional/industry switches, roles, experience and company sizes, plus each axis's question, chart limit, selected answer, grouping variable and minimum group count. It stores no respondent records and no credentials. Widget state for a page may be discarded by Streamlit when that page is no longer rendered; global filters remain rendered and persist across navigation.
+Session state holds widget values for navigation, population filters, survey questions, selected answers, grouping variables and minimum group counts. Streamlit may discard an axis's widget values when the user leaves that page. Global filters remain visible and persist across navigation.
 
 `src/analysis.py`, `src/data.py` and `src/catalog.py` do not import Streamlit. The shared `axis_page` renderer prevents five copies of denominator and export logic. Each axis is distinct through its sponsor question, interpretation and available survey fields.
 

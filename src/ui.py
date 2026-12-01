@@ -7,6 +7,15 @@ import streamlit as st
 from src.analysis import distribution, compare, share, contradictory_ai_count
 from src.catalog import YEAR, CODING_AI
 
+CHART_LIMIT = 12
+GROUP_LABELS = {
+    "Experience": "Professional experience",
+    "Role": "Role",
+    "OrgSize": "Organization size",
+    "Employment": "Employment status",
+    "Country": "Country of residence",
+}
+
 def metadata(schema, field):
     row = schema.loc[schema.column.eq(field)].iloc[0]
     return row, "semicolon-separated" in row.transformation
@@ -16,18 +25,19 @@ def population_note(label, total, answered_n):
     if 0 < answered_n < 30:
         st.warning("Fewer than 30 answers: treat this view as exploratory. The threshold is a display caution, not a statistical guarantee.")
 
-def bars(table, category="Answer", value="Percent", title=None):
-    plot = table.copy()
+def bars(table, category="Answer", limit=CHART_LIMIT):
+    plot = table.head(limit).copy()
     plot["Label"] = plot[category].map(lambda x: "<br>".join(textwrap.wrap(html.escape(str(x)), 58)))
     hover = [c for c in ["Respondents", "Selected n", "Answered N", "Cohort N", "Missing N"] if c in plot]
-    figure = px.bar(plot, x=value, y="Label", orientation="h", text=value,
-                    hover_data=hover, color_discrete_sequence=["#2563EB"], title=title)
+    figure = px.bar(plot, x="Percent", y="Label", orientation="h", text="Percent",
+                    hover_data=hover, color_discrete_sequence=["#2563EB"])
     figure.update_traces(texttemplate="%{x:.1f}%", textposition="outside", cliponaxis=False)
     figure.update_layout(yaxis={"autorange": "reversed", "title": None},
-                         xaxis={"title": "Share of answering respondents (%)", "range": [0, 110]},
+                         xaxis={"title": "Share of respondents who answered", "range": [0, 110],
+                                "dtick": 25, "ticksuffix": "%"},
                          height=max(300, len(plot) * 55 + 90), margin={"l": 0, "r": 35, "t": 35, "b": 20},
                          font={"size": 14}, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(figure, use_container_width=True)
+    st.plotly_chart(figure, width="stretch")
 
 def evidence_chart(frame, schema, field, title, label, top=10):
     _, multi = metadata(schema, field)
@@ -37,7 +47,7 @@ def evidence_chart(frame, schema, field, title, label, top=10):
     if not n:
         st.info("No answers for this question in the selected population.")
         return
-    bars(table.head(top))
+    bars(table, limit=top)
     if multi:
         st.caption("Multiple selections allowed. Each option counts a respondent once; percentages can sum to more than 100%.")
     if len(table) > top:
@@ -46,7 +56,7 @@ def evidence_chart(frame, schema, field, title, label, top=10):
 def metric(frame, field, choices, title, label, multi=False):
     count, n, percent = share(frame, field, choices, multi)
     st.metric(title, "No data" if percent is None else f"{percent:.1f}%")
-    st.caption(f"Selected n={count:,} / answered N={n:,}")
+    st.caption(f"{count:,} of {n:,} respondents who answered")
     population_note(label, len(frame), n)
 
 def dashboard(frame, schema, label):
@@ -76,7 +86,6 @@ def dashboard(frame, schema, label):
         st.caption(f"Data quality: {conflicts} cohort respondent(s) selected both non-use and an AI-use category. Original selections are retained; coding-assistant use counts explicit selections.")
 
 def axis_page(frame, schema, label, axis, key):
-    st.caption("DEEP DIVE / " + key.upper())
     st.title(axis["question"])
     st.write(axis["decision"])
     field = st.selectbox("Question to explore", list(axis["fields"]),
@@ -88,37 +97,43 @@ def axis_page(frame, schema, label, axis, key):
             st.write("Sub-question: " + html.unescape(row["sub"]))
         st.code(field, language=None)
         st.write("Denominator: respondents in the selected cohort with a non-empty answer to this specific column. Missing/skipped answers are excluded, not treated as 'No'.")
-        st.write("For matrix-derived selection columns, this describes people with at least one selection in that column, not everybody shown the parent question.")
+        if multi and row["sub"]:
+            st.write("The answer base includes respondents who selected at least one option in this part of the question.")
     table, n = distribution(frame, field, multi)
     population_note(label, len(frame), n)
     if not n:
         st.info("No answers remain. Broaden the sidebar filters or choose another question.")
         return
-    top = st.slider("Maximum answer options to display", 5, 25, 12, key=key+"_top")
-    bars(table.head(top))
-    st.caption(f"Showing {min(top, len(table))} of {len(table)} options. " +
-               ("Multiple selections: percentages may exceed 100% in total." if multi else "Single answer per respondent."))
-    st.subheader("Explore differences within this population")
-    a, b, c = st.columns([2, 1, 1])
+    bars(table)
+    if multi:
+        st.caption("Respondents could select multiple options. Shares can add up to more than 100%.")
+    if len(table) > CHART_LIMIT:
+        st.caption(f"Showing the {CHART_LIMIT} most selected of {len(table)} answers. See the table below for all answers.")
+    st.subheader("Compare groups")
+    a, b = st.columns([2, 1])
     with a:
         choice = st.selectbox("Answer to compare", table.Answer.tolist(), key=key+"_answer")
     with b:
-        group = st.selectbox("Group by", ["Experience", "Role", "OrgSize", "Employment", "Country"], key=key+"_group")
-    with c:
-        minimum = st.number_input("Minimum answers per group", min_value=1, max_value=1000, value=10, key=key+"_minimum")
+        group = st.selectbox("Group by", list(GROUP_LABELS), format_func=GROUP_LABELS.__getitem__, key=key+"_group")
+    with st.expander("Comparison settings"):
+        minimum = st.number_input("Minimum answers per group", min_value=1, max_value=1000, value=10,
+                                  key=key+"_minimum", help="Groups with fewer answers are hidden from the comparison.")
     comparison = compare(frame, field, choice, group, multi, minimum)
     if comparison.empty:
         st.info("No groups meet the minimum answer count. Broaden the population or lower the threshold.")
     else:
         comparison = comparison.sort_values("Percent", ascending=False)
-        bars(comparison.head(top), category="Group")
-        st.caption(f"{YEAR} · {label} · answer: {choice}. Each bar uses its own group's non-missing answer count (hover or inspect the table). Groups below N={minimum} are hidden; showing {min(top, len(comparison))} of {len(comparison)} eligible groups.")
+        st.caption(f"{YEAR} · {label} · {choice}")
+        bars(comparison, category="Group")
+        st.caption(f"Groups need at least {minimum} answers. Hover over a bar or open the table to see each group's count.")
+        if len(comparison) > CHART_LIMIT:
+            st.caption(f"Showing the {CHART_LIMIT} highest shares across {len(comparison)} eligible groups.")
         if comparison["Answered N"].lt(30).any():
             st.caption("Some groups have fewer than 30 answers. Differences are descriptive, not evidence of statistically reliable or causal effects.")
-    with st.expander("Inspect and download the aggregated evidence"):
-        st.dataframe(table, hide_index=True, use_container_width=True)
+    with st.expander("Full tables and CSV downloads"):
+        st.dataframe(table, hide_index=True, width="stretch")
         if not comparison.empty:
-            st.dataframe(comparison, hide_index=True, use_container_width=True)
+            st.dataframe(comparison, hide_index=True, width="stretch")
         for suffix, result in [("distribution", table), ("comparison", comparison)]:
             export = result.assign(Year=YEAR, Population=label, Question=field)
             if suffix == "comparison":

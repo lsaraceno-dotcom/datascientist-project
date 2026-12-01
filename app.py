@@ -1,4 +1,6 @@
 """Streamlit entry point for `uv run --locked streamlit run app.py`."""
+from pathlib import Path
+
 import streamlit as st
 from src.catalog import AXES
 from src.data import load_data
@@ -6,6 +8,7 @@ from src.analysis import population
 from src.ui import dashboard, axis_page, methods_page
 
 st.set_page_config(page_title="AI Rollout | HexaDev Services", page_icon="📊", layout="wide")
+st.html(Path(__file__).parent / "src" / "dashboard.css")
 
 @st.cache_data(show_spinner="Loading the 2026 survey. First download may take a few minutes.")
 def cached_data():
@@ -19,19 +22,21 @@ except Exception as error:
     st.stop()
 
 with st.sidebar:
-    st.title("AI Rollout")
-    st.caption("HexaDev Services · Decision lab")
-    page = st.radio("Navigate", ["Executive dashboard", *AXES, "Methodology"], key="page")
+    st.markdown("**HEXADEV SERVICES**")
+    st.header("AI rollout")
+    page = st.radio("Pages", ["Executive dashboard", *AXES, "Methodology"],
+                    format_func=lambda name: name.split(" · ", 1)[-1], key="page")
     st.divider()
     st.subheader("Define your population")
     countries = ["France", "All countries"] + sorted(set(raw.Country.dropna()) - {"France"})
     geography = st.selectbox("Country of residence", countries, key="geography")
     professional = st.checkbox("Coding is a primary part of the job", value=True, key="professional")
     services = st.checkbox("IT services industry only", key="services")
-    roles = st.multiselect("Role (empty = all)", sorted(raw.Role.dropna().unique()), key="roles")
-    experience = st.multiselect("Professional work experience", ["0–2 years", "3–5 years", "6–10 years", "11–20 years", "21+ years", "Unknown"], key="experience")
-    organizations = st.multiselect("Organization size", sorted(raw.OrgSize.dropna().unique()), key="organizations")
-    if st.button("Reset population filters"):
+    with st.expander("Role, experience and company size"):
+        roles = st.multiselect("Role (empty = all)", sorted(raw.Role.dropna().unique()), key="roles")
+        experience = st.multiselect("Professional work experience", ["0–2 years", "3–5 years", "6–10 years", "11–20 years", "21+ years", "Unknown"], key="experience")
+        organizations = st.multiselect("Organization size", sorted(raw.OrgSize.dropna().unique()), key="organizations")
+    if st.button("Reset filters", key="reset_filters"):
         for name in ["geography", "professional", "services", "roles", "experience", "organizations"]:
             del st.session_state[name]
         st.rerun()

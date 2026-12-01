@@ -1,0 +1,50 @@
+.st-key-dashboard_hero {
+    background: linear-gradient(118deg, #102639 15%, #173d4d 74%, #135255 100%);
+    border: 1px solid #264a59;
+    border-radius: 1.15rem;
+    padding: clamp(1.45rem, 3.2vw, 3.2rem);
+}
+
+.st-key-dashboard_hero h1 {
+    color: #ffffff;
+    font-size: clamp(2.15rem, 4.5vw, 3.65rem);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    max-width: 26ch;
+    padding: 0;
+}
+
+.st-key-dashboard_hero p {
+    color: #e5f1f3;
+    max-width: 62ch;
+    font-size: 1.06rem;
+}
+
+.st-key-dashboard_hero [data-testid="stCaptionContainer"] p {
+    color: #b7eee2;
+    font-size: 0.83rem;
+}
+
+.st-key-dashboard_hero [data-testid="stCaptionContainer"] {
+    opacity: 1;
+}
+
+:is(.st-key-kpi_adoption, .st-key-kpi_trust, .st-key-kpi_learning, .st-key-pilot_tasks, .st-key-pilot_checks) {
+    background: #ffffff;
+    border-radius: 0.9rem;
+}
+
+:is(.st-key-kpi_adoption, .st-key-kpi_trust, .st-key-kpi_learning) {
+    border-top: 3px solid #007a70;
+}
+
+:is(.st-key-kpi_adoption, .st-key-kpi_trust, .st-key-kpi_learning) [data-testid="stMetricValue"] {
+    color: #006960;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background: #24465b;
+    border-radius: 0.4rem;
+}

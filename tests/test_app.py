@@ -29,7 +29,7 @@ def test_filters_empty_population_and_reset():
     app.multiselect(key="roles").set_value(["Student"]).run()
     assert not app.exception
     assert app.title[0].value == "No respondents match these filters"
-    app.button[0].click().run()
+    app.button(key="reset_filters").click().run()
     assert not app.exception
     assert any(m.value == "628" for m in app.metric)
 

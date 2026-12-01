@@ -5,7 +5,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from src.analysis import distribution, compare, share, contradictory_ai_count
-from src.catalog import YEAR, CODING_AI
+from src.catalog import AXES, YEAR, CODING_AI
 
 CHART_LIMIT = 12
 TOOL_USAGE_TITLES = {
@@ -29,14 +29,16 @@ def population_note(label, total, answered_n):
     if 0 < answered_n < 30:
         st.warning("Fewer than 30 answers: treat this view as exploratory. The threshold is a display caution, not a statistical guarantee.")
 
-def bars(table, category="Answer", limit=CHART_LIMIT, key=None):
+def bars(table, category="Answer", limit=CHART_LIMIT, key=None, label_width=48):
     plot = table.head(limit).copy()
-    plot["Label"] = plot[category].map(lambda x: "<br>".join(textwrap.wrap(html.escape(str(x)), 58)))
+    plot["Label"] = plot[category].map(
+        lambda value: "<br>".join(html.escape(line) for line in textwrap.wrap(str(value), label_width))
+    )
     hover = [c for c in ["Respondents", "Selected n", "Answered N", "Cohort N", "Missing N"] if c in plot]
     figure = px.bar(plot, x="Percent", y="Label", orientation="h", text="Percent",
-                    hover_data=hover, color_discrete_sequence=["#2563EB"])
+                    hover_data=hover, color_discrete_sequence=["#007A70"])
     figure.update_traces(texttemplate="%{x:.1f}%", textposition="outside", cliponaxis=False)
-    figure.update_layout(yaxis={"autorange": "reversed", "title": None},
+    figure.update_layout(yaxis={"autorange": "reversed", "title": None, "automargin": True},
                          xaxis={"title": "Share of respondents who answered", "range": [0, 110],
                                 "dtick": 25, "ticksuffix": "%"},
                          height=max(300, len(plot) * 55 + 90), margin={"l": 0, "r": 35, "t": 35, "b": 20},
@@ -51,7 +53,7 @@ def evidence_chart(frame, schema, field, title, label, top=10, key=None):
     if not n:
         st.info("No answers for this question in the selected population.")
         return
-    bars(table, limit=top, key=key)
+    bars(table, limit=top, key=key, label_width=30)
     if multi:
         st.caption("Multiple selections allowed. Each option counts a respondent once; percentages can sum to more than 100%.")
     if len(table) > top:
@@ -67,30 +69,44 @@ def metric(frame, field, choices, title, label, multi=False):
     count, n, percent = share(frame, field, choices, multi)
     st.metric(title, "No data" if percent is None else f"{percent:.1f}%")
     st.caption(f"{count:,} of {n:,} respondents who answered")
-    population_note(label, len(frame), n)
+    st.caption(f"{YEAR} · {label} · cohort N={len(frame):,} · missing/skipped N={len(frame)-n:,}")
+    if 0 < n < 30:
+        st.warning("Fewer than 30 answers. Treat this estimate as exploratory.")
+
+def open_axis(page):
+    st.session_state["page"] = page
 
 def dashboard(frame, schema, label):
-    st.caption("DECISION BRIEF / FRENCH IT SERVICES / 2026")
-    st.title("Equip developers. Build in verification.")
-    st.markdown("**Sponsor:** the CTO and engineering enablement team of **HexaDev Services**, a fictional French IT services company.")
-    st.info("Rollout recommendation: start a supported pilot on bounded development tasks, with human review and a training plan. Use the evidence below to refine the pilot; measure business impact inside the company.")
-    st.caption("This is a proposed management decision, not a causal result from the survey.")
+    with st.container(key="dashboard_hero"):
+        st.caption("HEXADEV SERVICES  /  STACK OVERFLOW SURVEY 2026")
+        st.title("A pilot for AI coding assistants")
+        st.markdown("Start with familiar code changes and test writing. Give developers time to learn the tools and require human review before merging.")
+        st.caption("A recommendation for the CTO of a fictional French IT services company.")
+
+    st.header("The case for a pilot")
+    st.caption(f"2026 · {label} · {len(frame):,} respondents in the selected population")
     cols = st.columns(3)
-    with cols[0]:
+    with cols[0], st.container(key="kpi_adoption", border=True):
         metric(frame, "AISelect", [CODING_AI], "Use coding assistants", label, multi=True)
-    with cols[1]:
+    with cols[1], st.container(key="kpi_trust", border=True):
         metric(frame, "AITrust", ["I trust it when I can easily verify the output", "I trust it for low-risk work tasks only", "I trust it for many tasks, but not important work decisions"], "Report conditional trust", label)
-    with cols[2]:
+    with cols[2], st.container(key="kpi_learning", border=True):
         metric(frame, "LearnAI", ["Yes, at work", "Yes, both on my own and at work"], "Learned AI at work", label)
-    st.caption("Conditional trust combines three answers: easily verifiable output; low-risk tasks only; many tasks except important work decisions. The metrics have different answer bases.")
+    with st.expander("What counts as conditional trust?"):
+        st.write("The card combines respondents who trust AI for easily verified output, for low-risk work only, or for many tasks except important work decisions.")
+
+    st.header("Where to start")
     left, right = st.columns(2)
-    with left:
-        evidence_chart(frame, schema, "AIWorkCurrentlyUse", "Where AI already enters the workflow", label, 6)
-    with right:
-        evidence_chart(frame, schema, "AIWorkNext", "How respondents check the output", label, 6)
-    st.subheader("Turn the evidence into a pilot")
-    st.markdown("1. **Select:** compare roles and experience in Adoption; recruit volunteers across groups.\n2. **Equip:** shortlist familiar assistants, then validate them on representative internal tasks.\n3. **Support:** teach testing, review and context preparation; define permitted uses with client teams.\n4. **Evaluate:** measure task completion time, review effort, defects and developer feedback before expanding.")
-    st.caption("These steps are recommendations. The survey does not measure this company's costs, outcomes or return on investment.")
+    tools_page = next(page for page in AXES if "AICodeAgentHaveWorkedWith" in AXES[page]["fields"])
+    trust_page = next(page for page in AXES if "AIWorkNext" in AXES[page]["fields"])
+    with left, st.container(key="pilot_tasks", border=True):
+        evidence_chart(frame, schema, "AIWorkCurrentlyUse", "Tasks people use AI for", label, 6)
+        st.button("Compare coding assistants", key="dashboard_tools", on_click=open_axis, args=(tools_page,))
+    with right, st.container(key="pilot_checks", border=True):
+        evidence_chart(frame, schema, "AIWorkNext", "Checks people make before using AI output", label, 6)
+        st.button("Explore trust and verification", key="dashboard_trust", on_click=open_axis, args=(trust_page,))
+    st.subheader("What to measure in the pilot")
+    st.write("Track completion time, review effort and defects on the same types of tasks before and during the trial. Ask developers which checks take extra time and where they need training.")
     conflicts = contradictory_ai_count(frame)
     if conflicts:
         st.caption(f"Data quality: {conflicts} cohort respondent(s) selected both non-use and an AI-use category. Original selections are retained; coding-assistant use counts explicit selections.")
@@ -178,4 +194,4 @@ def methods_page(frame, schema, label):
     coverage["Cohort N"] = len(frame)
     coverage["Missing N"] = len(frame) - coverage["Answered N"]
     st.subheader("Question coverage in the selected cohort")
-    st.dataframe(coverage, hide_index=True, use_container_width=True)
+    st.dataframe(coverage, hide_index=True, width="stretch")

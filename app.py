@@ -3,7 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 from src.catalog import AXES
-from src.data import load_data, load_2025_learning
+from src.data import load_data
 from src.analysis import population
 from src.ui import dashboard, axis_page, methods_page
 
@@ -16,6 +16,8 @@ def cached_data():
 
 @st.cache_data(show_spinner=False)
 def cached_2025_learning():
+    from src.data import load_2025_learning
+
     return load_2025_learning()
 
 try:

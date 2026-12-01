@@ -1,4 +1,4 @@
-"""Streamlit entry point: python -m streamlit run app.py."""
+"""Streamlit entry point for `uv run --locked streamlit run app.py`."""
 import streamlit as st
 from src.catalog import AXES
 from src.data import load_data

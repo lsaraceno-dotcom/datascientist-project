@@ -8,17 +8,15 @@ Solo project by Lorenzo, with AI coding assistance.
 
 ## Run locally
 
-Tested with Python 3.13. On Windows, run:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from a terminal:
 
 ```powershell
 git clone https://github.com/lsaraceno-dotcom/datascientist-project.git
 cd datascientist-project
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+uv run --locked streamlit run app.py
 ```
 
-On macOS or Linux, use `.venv/bin/python` in the last two commands. Streamlit prints the address to open, usually http://localhost:8501. The first run downloads about 123 MB. The files are reused from the local `data/` folder, which Git ignores.
+The same commands work on Windows, macOS and Linux. uv uses Python 3.13 as the project default and creates `.venv` from `uv.lock`. Streamlit prints the address to open, usually http://localhost:8501. The app downloads about 123 MB of survey data on first load and reuses the files from the local `data/` folder, which Git ignores.
 
 ## Project notes
 
@@ -33,9 +31,10 @@ On macOS or Linux, use `.venv/bin/python` in the last two commands. Streamlit pr
 To run the checks from the project folder:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m src.data
-.\.venv\Scripts\python.exe -m pytest -q
+uv run --locked python -m src.data
+uv run --locked python -m pytest -q
 ```
+
+For the notebook, select the project's `.venv` as the Python kernel. uv installs the kernel and test dependencies with the project's development group.
 
 Data sources: [2026 results](https://survey.stackoverflow.co/2026), [public responses and schema](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026), [questionnaire](https://github.com/StackExchange/Survey/tree/releases/2026/questions), and [data licence](https://github.com/StackExchange/Survey/blob/main/packages/archive/README.md#licence).
